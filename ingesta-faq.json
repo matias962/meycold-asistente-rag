@@ -1,0 +1,173 @@
+{
+  "name": "MEY COLD – Ingesta FAQ",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Cargar FAQ MEY COLD",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Documento FAQ",
+              "fieldType": "file",
+              "acceptFileTypes": ".pdf, .docx",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "08114caa-9864-4024-88df-0f13b116797a",
+      "name": "formulario"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "faq_meycold",
+          "mode": "list"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "b6095a32-7221-428b-b550-fcb8098ecfbb",
+      "name": "Simple Vector Store"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        176,
+        176
+      ],
+      "id": "a9147710-2b07-4a8a-99df-34451b93e309",
+      "name": "Embeddings Google Gemini"
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        320,
+        144
+      ],
+      "id": "b5cda47c-a4b6-45ef-bda1-9d3d07511dad",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkSize": 500,
+        "chunkOverlap": 50
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        528,
+        272
+      ],
+      "id": "83db0659-2a00-466f-a98a-4672642eeb07",
+      "name": "Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "content": "## Carga del FAQ al vector store\nEl **formulario** recibe el documento del FAQ (PDF o DOCX). El **Default Data Loader** lo lee, el **Character Text Splitter** lo parte en fragmentos y el **Simple Vector Store** los guarda con su vector (clave `faq_meycold`).\nSe ejecuta una vez, y de nuevo cada vez que cambia el FAQ o se reinicia la instancia.",
+        "height": 180,
+        "width": 600,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -220
+      ],
+      "id": "255bd24f-ae36-4997-8498-8a66ee1d8b4a",
+      "name": "Nota 1 - Carga del FAQ"
+    },
+    {
+      "parameters": {
+        "content": "## Fragmentos y embeddings\nFragmentos de **500 caracteres con 50 de solape** (el FAQ queda en 7). Los vectores los calcula Google Gemini `gemini-embedding-001`: el mismo modelo que usa la búsqueda, para que los vectores sean comparables.",
+        "height": 150,
+        "width": 460,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        330
+      ],
+      "id": "7ef8b4d7-d454-477f-afa1-45c1f0093b8e",
+      "name": "Nota 2 - Fragmentos y embeddings"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "formulario": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

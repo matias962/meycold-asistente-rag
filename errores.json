@@ -1,0 +1,70 @@
+{
+  "name": "MEY COLD – Errores",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0d93c5d9-2dbd-4bde-beb6-ceac7485cc5d",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "sendTo": "encargado@ejemplo.com",
+        "subject": "=Error en el asistente de MEY COLD.",
+        "emailType": "text",
+        "message": "={{ $json.workflow.name }}: {{ $json.execution.error.message }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "09a81460-792a-41fa-94a0-4ae0dcb15337",
+      "name": "Send a message"
+    },
+    {
+      "parameters": {
+        "content": "## Workflow de errores\nSe activa solo cuando falla una ejecución del asistente (configurado en Settings → Error workflow). Envía un mail con el nombre del workflow y el mensaje de error.\nNo se dispara en pruebas manuales.",
+        "height": 170,
+        "width": 460,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -190
+      ],
+      "id": "bbae64ca-7b25-4748-9a2a-aff48be66208",
+      "name": "Nota 1 - Error workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

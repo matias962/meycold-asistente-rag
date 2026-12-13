@@ -1,0 +1,492 @@
+{
+  "name": "Mey cold ventas y feriados",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ca8c74b4-4d40-4fc8-a388-2fe6f78a4fee",
+              "name": "=feriados",
+              "value": "={{ $json.body.filter(f => f.fecha >= $('Elegir semana').first().json.semana_inicio && f.fecha <= $('Elegir semana').first().json.semana_fin) }}",
+              "type": "array"
+            },
+            {
+              "id": "e4770bdb-7daa-49d1-bcbe-21ef8bec57e4",
+              "name": "=cantidad",
+              "value": "={{ $json.body.filter(f => f.fecha >= $('Elegir semana').first().json.semana_inicio && f.fecha <= $('Elegir semana').first().json.semana_fin && DateTime.fromISO(f.fecha).weekday <= 5).length }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        864,
+        0
+      ],
+      "id": "324b6b05-62ff-45eb-b8b6-090a5227f0bc",
+      "name": "Feriados de la semana"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "256a9412-57ba-4ad3-8613-ac87ece3b7a5",
+              "name": "=semana_inicio",
+              "value": "={{ $json.query.semana_inicio }}",
+              "type": "string"
+            },
+            {
+              "id": "36d45177-737f-462f-be3a-50a8de5f30f7",
+              "name": "=semana_fin",
+              "value": "={{ $json.query.semana_fin }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        176,
+        80
+      ],
+      "id": "73739a99-6ec4-4a65-89f0-ae5410be3f85",
+      "name": "Elegir semana"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "10ff2d26-f29c-45fe-9f0b-b528aa5d36d5",
+              "leftValue": "={{ $json.cantidad }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1104,
+        80
+      ],
+      "id": "8b19a4ef-ffbf-441f-aa0e-c066d8de661c",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f5f2afb8-1634-4a4a-871f-bfe1ceb90a28",
+              "name": "=semana",
+              "value": "={{ $('Elegir semana').first().json.semana_inicio + ' al ' + $('Elegir semana').first().json.semana_fin }}",
+              "type": "string"
+            },
+            {
+              "id": "31cbfd1c-108b-42e4-9669-61320775bac6",
+              "name": "=feriados",
+              "value": "={{ [] }}",
+              "type": "array"
+            },
+            {
+              "id": "c562c18a-1d52-4620-bc6e-4080fb911346",
+              "name": "=dias_habiles",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "de20f800-e907-4324-ba4d-143a09486e5e",
+              "name": "=mensaje",
+              "value": "Semana sin feriados: 5 días hábiles, se puede comparar directo con otra semana normal",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1248,
+        304
+      ],
+      "id": "c2272583-ab97-4b36-9664-85e62d007ef8",
+      "name": "semana normal"
+    },
+    {
+      "parameters": {
+        "method": "=GET",
+        "url": "={{ 'https://api.argentinadatos.com/v1/feriados/' + $json.semana_inicio.slice(0, 4) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        352,
+        144
+      ],
+      "id": "933325d8-483d-48cc-9ef8-88391a4c2799",
+      "name": "Feriados del Año",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2430fdea-e435-4a16-9b90-6a83b43efa43",
+              "name": "=semana",
+              "value": "={{ $('Elegir semana').first().json.semana_inicio + ' al ' + $('Elegir semana').first().json.semana_fin }}",
+              "type": "string"
+            },
+            {
+              "id": "72ed20c4-f0f7-4dd7-83b8-83881a65d10f",
+              "name": "=feriados",
+              "value": "={{ $json.feriados.map(f => f.fecha + ': ' + f.nombre) }}",
+              "type": "array"
+            },
+            {
+              "id": "9b63b06e-15d8-44ed-89a0-e075e83602d8",
+              "name": "=dias_habiles",
+              "value": "={{ 5 - $json.cantidad }}",
+              "type": "number"
+            },
+            {
+              "id": "2d43cb1f-45a2-421a-8145-e0de23f41157",
+              "name": "=mensaje",
+              "value": "={{ 'Semana con ' + $json.cantidad + ' feriado(s): comparar las ventas de MEY COLD teniendo en cuenta los días hábiles.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1296,
+        96
+      ],
+      "id": "c53b9a4d-1d71-4938-97b7-15074543c505",
+      "name": "semana con feriado"
+    },
+    {
+      "parameters": {
+        "path": "mey-cold-feriados",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        80
+      ],
+      "id": "2427c495-0b98-4afe-8e2b-b5ada7b0ecb7",
+      "name": "Recibir semana"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1568,
+        576
+      ],
+      "id": "a445ce8a-c406-4de2-a320-267c39b67ab1",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e6678352-2ea0-4a81-aa1b-9b1abcb0400b",
+              "name": "=semana",
+              "value": "={{ $('Elegir semana').first().json.semana_inicio + ' al ' + $('Elegir semana').first().json.semana_fin }}",
+              "type": "string"
+            },
+            {
+              "id": "e3194f83-1047-4ca8-8c7b-502405fdd032",
+              "name": "feriados",
+              "value": "={{ [] }}",
+              "type": "array"
+            },
+            {
+              "id": "1e5f4ea8-cd02-45d7-b0c9-a200ecef400a",
+              "name": "dias_habiles",
+              "value": "={{ null }}",
+              "type": "number"
+            },
+            {
+              "id": "58ccc663-68cc-4bb8-83cd-0375398dca95",
+              "name": "mensaje",
+              "value": "No se pudo consultar el calendario de feriados: no comparar las ventas hasta reintentar.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        784,
+        240
+      ],
+      "id": "0cf919c5-7bdc-41cb-a255-91786278dc5d",
+      "name": "error Api"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "055cf0ec-98f3-4e1e-92b5-ff44552ac528",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "d0f04314-f9a5-4d4c-8f50-10ebe3440aa1",
+              "leftValue": "={{ Array.isArray($json.body) && $json.body.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        608,
+        0
+      ],
+      "id": "2b0efcdf-7c6c-4b2b-a4e4-1ee91541c921",
+      "name": "Validar  respuesta API"
+    },
+    {
+      "parameters": {
+        "content": "## 1. Entrada\nEl **Webhook GET** recibe `semana_inicio` y `semana_fin` (AAAA-MM-DD). Lo llama el agente del asistente como herramienta `consultar_feriados`. **Elegir semana** toma esos dos parámetros.",
+        "height": 150,
+        "width": 500,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -190
+      ],
+      "id": "179892a7-b22a-416d-bbb6-b30c5b11c124",
+      "name": "Nota 1 - Entrada"
+    },
+    {
+      "parameters": {
+        "content": "## 2. API y validación\n**Feriados del Año** consulta ArgentinaDatos (feriados nacionales del año de la semana) con hasta 3 intentos y 2 s de espera. **Validar respuesta API** exige status 200 y una lista no vacía; si falla, va a **error Api**.",
+        "height": 170,
+        "width": 460,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        300,
+        330
+      ],
+      "id": "88186237-dd95-4712-9728-b5540bbc5af2",
+      "name": "Nota 2 - API"
+    },
+    {
+      "parameters": {
+        "content": "## 3. Resultado\n**Feriados de la semana** filtra los feriados entre el lunes y el domingo y cuenta los hábiles (lunes a viernes). **If**: si hay alguno, *semana con feriado*; si no, *semana normal*. **Respond to Webhook** devuelve semana, feriados, días hábiles y un mensaje.",
+        "height": 180,
+        "width": 560,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        860,
+        -210
+      ],
+      "id": "f77cc791-4e74-444b-a822-f38427ef9760",
+      "name": "Nota 3 - Resultado"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Elegir semana": {
+      "main": [
+        [
+          {
+            "node": "Feriados del Año",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Feriados de la semana": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "semana con feriado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "semana normal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Feriados del Año": {
+      "main": [
+        [
+          {
+            "node": "Validar  respuesta API",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "error Api",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recibir semana": {
+      "main": [
+        [
+          {
+            "node": "Elegir semana",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "semana con feriado": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "semana normal": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "error Api": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar  respuesta API": {
+      "main": [
+        [
+          {
+            "node": "Feriados de la semana",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "error Api",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
